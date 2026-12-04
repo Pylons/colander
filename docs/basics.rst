@@ -571,8 +571,26 @@ which the exception is related.
   translated to other languages.  In particular, they are suitable for use as
   gettext *message ids*.
 
-See the :class:`colander.Invalid` API documentation for more
-information.
+A translation string can still contain placeholders in ``Invalid.msg``. For
+example, :class:`colander.Length` includes its bounds in the translation
+string's mapping, so the template remains available for translation. To
+render the messages with the placeholders filled in, use
+:meth:`colander.Invalid.asdict`::
+
+    >>> import colander
+    >>> name = colander.SchemaNode(
+    ...     colander.String(), name='name', validator=colander.Length(min=3)
+    ... )
+    >>> try:
+    ...     name.deserialize('Al')
+    ... except colander.Invalid as exc:
+    ...     print(exc.asdict()['name'])
+    Shorter than minimum length 3
+
+Pass a ``translate`` callable to ``asdict`` when you also want to localize
+these messages.
+
+See the :class:`colander.Invalid` API documentation for more information.
 
 .. _preparing:
 
