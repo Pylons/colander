@@ -283,13 +283,27 @@ class Any(All):
     """
 
     def __call__(self, node, value):
-        try:
-            return super().__call__(node, value)
-        except Invalid as e:
-            if len(e.msg) < len(self.validators):
-                # At least one validator did not fail:
+        excs = []
+        for validator in self.validators:
+            try:
+                validator(node, value)
+            except Invalid as e:
+                excs.append(e)
+            else:
                 return
-            raise
+
+        children = []
+        messages = []
+        for exception in excs:
+            if exception.msg is not None:
+                if is_nonstr_iter(exception.msg):
+                    messages.extend(exception.msg)
+                else:
+                    messages.append(exception.msg)
+            children.extend(exception.children)
+        exc = Invalid(node, messages)
+        exc.children.extend(children)
+        raise exc
 
 
 class Function:
