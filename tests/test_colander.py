@@ -297,6 +297,13 @@ class TestAny(unittest.TestCase):
         e = invalid_exc(validator, None, None)
         self.assertEqual(e.msg, ['msg1', 'msg2'])
 
+    def test_failure_with_message_less_invalid(self):
+        validator1 = DummyValidatorWithMsgNone()
+        validator2 = DummyValidator('msg2')
+        validator = self._makeOne([validator1, validator2])
+        e = invalid_exc(validator, None, None)
+        self.assertEqual(e.msg, ['msg2'])
+
     def test_Invalid_children(self):
         from colander import Invalid
 
